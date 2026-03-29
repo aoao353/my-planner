@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>我的计划表</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #007AFF;
+      --primary-hover: #0056b3;
+      --danger-color: #FF3B30;
+      --success-color: #34C759;
+      --bg-color: #F5F5F7;
+      --card-bg: #FFFFFF;
+      --text-primary: #1D1D1F;
+      --text-secondary: #86868B;
+      --border-color: #D2D2D7;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      padding-top: 60px;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .date-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin: 20px 0;
+      padding: 15px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .date-nav button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary-color);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .date-nav button:hover {
+      background: var(--primary-hover);
+    }
+
+    .date-nav .current-date {
+      font-size: 16px;
+      font-weight: 500;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .add-task-form {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .add-task-form h2 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    .tasks-section {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .tasks-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tasks-header h2 {
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .task-count {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .task-filters {
+      display: flex;
+      gap: 10px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .task-list {
+      list-style: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.2s;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-item:hover {
+      background: rgba(0,0,0,0.02);
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-right: 15px;
+      cursor: pointer;
+      accent-color: var(--success-color);
+    }
+
+    .task-content {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 15px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .task-meta .priority {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .priority.high {
+      background: #FFE5E5;
+      color: #FF3B30;
+    }
+
+    .priority.medium {
+      background: #FFF4E5;
+      color: #FF9500;
+    }
+
+    .priority.low {
+      background: #E5F9FF;
+      color: #007AFF;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-delete {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--danger-color);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    .notification-banner {
+      background: var(--primary-color);
+      color: white;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .notification-banner button {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #1C1C1E;
+        --card-bg: #2C2C2E;
+        --text-primary: #FFFFFF;
+        --text-secondary: #98989D;
+        --border-color: #38383A;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="notification-banner" class="notification-banner" style="display: none;">
+    启用通知提醒，不错过任何任务
+    <button id="enable-notification">启用</button>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>📋 我的计划表</h1>
+    </header>
+
+    <div class="date-nav">
+      <button id="prev-day">◀ 前一天</button>
+      <span class="current-date" id="current-date"></span>
+      <button id="next-day">后一天 ▶</button>
+    </div>
+
+    <div class="add-task-form">
+      <h2>添加新任务</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="task-title">任务标题</label>
+          <input type="text" id="task-title" placeholder="输入任务标题...">
+        </div>
+        <div class="form-group">
+          <label for="task-priority">优先级</label>
+          <select id="task-priority" style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px;">
+            <option value="low">低</option>
+            <option value="medium" selected>中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="task-description">任务描述</label>
+        <textarea id="task-description" rows="2" placeholder="可选的任务详细描述..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="task-reminder">提醒时间</label>
+          <input type="datetime-local" id="task-reminder">
+        </div>
+        <div class="form-group">
+          <label for="task-time">预计时间</label>
+          <input type="time" id="task-time">
+        </div>
+      </div>
+      <button class="btn-add" id="btn-add-task">添加任务</button>
+    </div>
+
+    <div class="tasks-section">
+      <div class="tasks-header">
+        <h2>任务列表</h2>
+        <span class="task-count" id="task-count">共 0 个任务</span>
+      </div>
+      <div class="task-filters">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="active">进行中</button>
+        <button class="filter-btn" data-filter="completed">已完成</button>
+      </div>
+      <ul class="task-list" id="task-list">
+        <!-- 任务列表将通过 JS 动态生成 -->
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // 当前选中的日期
+    let currentDate = new Date();
+    let currentFilter = 'all';
+
+    // 格式化日期显示
+    function formatDateDisplay(date) {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      if (date.toDateString() === today.toDateString()) {
+        return '今天';
+      } else if (date.toDateString() === tomorrow.toDateString()) {
+        return '明天';
+      } else if (date.toDateString() === yesterday.toDateString()) {
+        return '昨天';
+      }
+
+      const options = { month: 'long', day: 'numeric', weekday: 'long' };
+      return date.toLocaleDateString('zh-CN', options);
+    }
+
+    // 获取日期键（用于比较）
+    function getDateKey(date) {
+      return date.toISOString().split('T')[0];
+    }
+
+    // 更新日期显示
+    function updateDateDisplay() {
+      document.getElementById('current-date').textContent = formatDateDisplay(currentDate);
+    }
+
+    // 加载并显示任务
+    async function loadTasks() {
+      const data = await window.electronAPI.getTasks();
+      const dateKey = getDateKey(currentDate);
+
+      // 过滤当前日期的任务
+      let tasks = data.tasks.filter(task => {
+        const taskDate = task.date || getDateKey(currentDate);
+        return taskDate === dateKey;
+      });
+
+      // 按优先级和创建时间排序
+      const priorityOrder = { high: 0, medium: 1, low: 2 };
+      tasks.sort((a, b) => {
+        if (a.completed !== b.completed) {
+          return a.completed ? 1 : -1;
+        }
+        if (priorityOrder[a.priority] !== priorityOrder[b.priority]) {
+          return priorityOrder[a.priority] - priorityOrder[b.priority];
+        }
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      // 应用过滤器
+      if (currentFilter === 'active') {
+        tasks = tasks.filter(t => !t.completed);
+      } else if (currentFilter === 'completed') {
+        tasks = tasks.filter(t => t.completed);
+      }
+
+      renderTasks(tasks);
+      updateTaskCount(data.tasks);
+    }
+
+    // 更新任务计数
+    function updateTaskCount(allTasks) {
+      const dateKey = getDateKey(currentDate);
+      const dateTasks = allTasks.filter(t => (t.date || dateKey) === dateKey);
+      const completed = dateTasks.filter(t => t.completed).length;
+      document.getElementById('task-count').textContent =
+        `共 ${dateTasks.length} 个任务（${completed} 已完成）`;
+    }
+
+    // 渲染任务列表
+    function renderTasks(tasks) {
+      const taskList = document.getElementById('task-list');
+
+      if (tasks.length === 0) {
+        taskList.innerHTML = `
+          <li class="empty-state">
+            <p>暂无任务，添加一个开始规划吧！</p>
+          </li>
+        `;
+        return;
+      }
+
+      taskList.innerHTML = tasks.map(task => {
+        const priorityLabels = { high: '高', medium: '中', low: '低' };
+        const reminderTime = task.reminder ? new Date(task.reminder).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '';
+        const timeLabel = task.time || '';
+
+        return `
+          <li class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+            <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-id="${task.id}">
+            <div class="task-content">
+              <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="task-meta">
+                <span class="priority ${task.priority}">${priorityLabels[task.priority]}</span>
+                ${task.description ? `<span>${escapeHtml(task.description)}</span>` : ''}
+                ${reminderTime ? `<span>⏰ ${reminderTime}</span>` : ''}
+                ${timeLabel ? `<span>🕐 ${timeLabel}</span>` : ''}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button class="btn-delete" data-id="${task.id}">删除</button>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      // 绑定事件
+      bindTaskEvents();
+    }
+
+    // HTML 转义
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // 绑定任务列表事件
+    function bindTaskEvents() {
+      document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', async (e) => {
+          const taskId = e.target.dataset.id;
+          await window.electronAPI.toggleTask(taskId);
+          loadTasks();
+        });
+      });
+
+      document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const taskId = e.target.dataset.id;
+          await window.electronAPI.deleteTask(taskId);
+          loadTasks();
+        });
+      });
+    }
+
+    // 添加任务
+    async function addTask() {
+      const title = document.getElementById('task-title').value.trim();
+      if (!title) {
+        alert('请输入任务标题');
+        return;
+      }
+
+      const priority = document.getElementById('task-priority').value;
+      const description = document.getElementById('task-description').value.trim();
+      const reminder = document.getElementById('task-reminder').value;
+      const time = document.getElementById('task-time').value;
+
+      const task = {
+        title,
+        priority,
+        description,
+        reminder: reminder ? new Date(reminder).toISOString() : null,
+        time,
+        date: getDateKey(currentDate),
+        completed: false,
+      };
+
+      await window.electronAPI.addTask(task);
+
+      // 清空表单
+      document.getElementById('task-title').value = '';
+      document.getElementById('task-description').value = '';
+      document.getElementById('task-reminder').value = '';
+      document.getElementById('task-time').value = '';
+
+      loadTasks();
+    }
+
+    // 检查通知权限
+    async function checkNotificationPermission() {
+      const hasPermission = await window.electronAPI.requestNotificationPermission();
+      if (!hasPermission) {
+        document.getElementById('notification-banner').style.display = 'block';
+      }
+    }
+
+    // 事件监听
+    document.getElementById('prev-day').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() - 1);
+      updateDateDisplay();
+      loadTasks();
+    });
+
+    document.getElementById('next-day').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() + 1);
+      updateDateDisplay();
+      loadTasks();
+    });
+
+    document.getElementById('btn-add-task').addEventListener('click', addTask);
+
+    document.getElementById('enable-notification').addEventListener('click', async () => {
+      await window.electronAPI.requestNotificationPermission();
+      document.getElementById('notification-banner').style.display = 'none';
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        currentFilter = e.target.dataset.filter;
+        loadTasks();
+      });
+    });
+
+    // 回车添加任务
+    document.getElementById('task-title').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    // 初始化
+    updateDateDisplay();
+    loadTasks();
+    checkNotificationPermission();
+  </script>
+</body>
+</html>
